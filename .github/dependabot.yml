@@ -1,9 +1,7 @@
 version: 2
 updates:
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
+  # No cargo updates: livr is a path dependency (../rust-livr), which Dependabot can't fetch, so
+  # every run failed. `cargo update` updates Cargo.lock by hand
   - package-ecosystem: github-actions
     directory: /
     schedule:
