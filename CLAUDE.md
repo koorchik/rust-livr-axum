@@ -34,7 +34,7 @@ axum without default features: no `json` feature, responses are built by hand.
 
 1. If the release needs a new livr, publish rust-livr first (its CLAUDE.md), then raise `livr = { ..., version = "x.y.z" }` in `Cargo.toml`. A 0.2 of livr is a breaking change for users of `livr::Schema`: release a new minor version of livr-axum too.
 2. Bump `version`, add it to `CHANGELOG.md`, run the commands above and `cargo publish --dry-run`.
-3. Commit, tag `vX.Y.Z`, push, create a GitHub release from the CHANGELOG entry, `cargo publish`.
+3. Commit, tag `vX.Y.Z`, push, create a GitHub release from the CHANGELOG entry. The tag starts `.github/workflows/publish.yml`, which runs `cargo publish`.
 4. Run the tests of `../rust-chista-examples`, which uses the helpers of `read.rs`.
 
 ## Priorities

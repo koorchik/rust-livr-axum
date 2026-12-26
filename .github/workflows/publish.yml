@@ -1,0 +1,55 @@
+# Publishes livr-axum to crates.io when a tag like v0.2.2 is pushed, with the
+# OIDC token of GitHub Actions: https://crates.io/docs/trusted-publishing
+name: Publish to crates.io
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-livr-axum
+    steps:
+      # livr is a path dependency: rust-livr goes next to this repository
+      - uses: actions/checkout@v7
+        with:
+          path: rust-livr-axum
+      - uses: actions/checkout@v7
+        with:
+          repository: koorchik/rust-livr
+          path: rust-livr
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: rust-livr-axum
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: rust-livr-axum
+      - uses: actions/checkout@v7
+        with:
+          repository: koorchik/rust-livr
+          path: rust-livr
+      - uses: dtolnay/rust-toolchain@stable
+      - name: The tag matches the version in Cargo.toml
+        run: test "$GITHUB_REF_NAME" = "v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
