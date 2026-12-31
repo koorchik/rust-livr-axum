@@ -230,3 +230,23 @@ fn parses_without_a_request() {
     )));
     assert!(!is_form_content_type(&headers("multipart/form-data")));
 }
+
+// RUSTSEC-2026-0650: a body like this overflowed the stack and aborted the
+// server with serde_json before 1.0.157, as axum turns on its `raw_value`
+// feature
+#[test]
+fn rejects_json_nested_in_raw_values() {
+    let mut body = "1".to_owned();
+    for _ in 0..200 {
+        let text = format!("{}{body}{}", "[".repeat(120), "]".repeat(120))
+            .replace('\\', "\\u005c")
+            .replace('"', "\\u0022");
+        body = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+    }
+    // Under the default limit of the body, 2 MB
+    assert!(body.len() < 500_000);
+    assert!(matches!(
+        parse_json(body.as_bytes()),
+        Err(LivrRejection::InvalidJson(_))
+    ));
+}

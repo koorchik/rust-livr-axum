@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 (2026-12-31)
+
+- Security: requires serde_json 1.0.157. With earlier versions, one request
+  with a crafted JSON body, well under the default limit of 2 MB, overflowed
+  the stack and aborted the whole server
+  ([RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html)):
+  axum turns on the `raw_value` feature of serde_json, which has the bug.
+- No changes to the API.
+
 ## 0.2.1 (2026-11-07)
 
 - Docs: LIVR 2.5 is released, not a draft.
